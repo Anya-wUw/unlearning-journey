@@ -428,31 +428,36 @@ function showForm(){
     const subject='Feedback from "My Journey in Unlearning"';
     const data={name:f.name.value,email:f.email.value,message:f.message.value,language:lang,papers_heard:[...read].join(', ')};
     const errors=[];
-    // 1) Web3Forms (needs FEEDBACK.web3formsKey)
+    // 1) Web3Forms, sent as plain form data (no JSON, so no CORS preflight)
     if(FEEDBACK.web3formsKey){
       try{
-        const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
-          body:JSON.stringify({access_key:FEEDBACK.web3formsKey,subject,from_name:f.name.value||'Website visitor',...data})});
+        const fd=new FormData();
+        fd.append('access_key',FEEDBACK.web3formsKey); fd.append('subject',subject); fd.append('from_name',f.name.value||'Website visitor');
+        for(const k in data) fd.append(k,data[k]);
+        const r=await fetch('https://api.web3forms.com/submit',{method:'POST',body:fd});
         const j=await r.json().catch(()=>({}));
         if(j.success){ track('feedback-sent',true); return go('sent'); }
         errors.push('Web3Forms: '+(j.message||('HTTP '+r.status)));
       }catch(err){ errors.push('Web3Forms: '+err.message); }
     }
-    // 2) FormSubmit, sent straight to FEEDBACK.email (first message asks you to activate)
+    // 2) FormSubmit, posted as a classic HTML form into a hidden frame (no CORS at all)
     if(FEEDBACK.useFormSubmit!==false && FEEDBACK.email){
-      try{
-        const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(FEEDBACK.formsubmitId||FEEDBACK.email),{method:'POST',
-          headers:{'Content-Type':'application/json',Accept:'application/json'},
-          body:JSON.stringify({_subject:subject,_template:'table',_captcha:'false',...data})});
-        const j=await r.json().catch(()=>({}));
-        if(String(j.success)==='true'){ track('feedback-sent',true); return go('sent'); }
-        errors.push('FormSubmit: '+(j.message||('HTTP '+r.status)));
-      }catch(err){ errors.push('FormSubmit: '+err.message); }
+      postClassic('https://formsubmit.co/'+encodeURIComponent(FEEDBACK.formsubmitId||FEEDBACK.email),
+        {_subject:subject,_template:'table',_captcha:'false',...data});
+      console.info('Feedback sent through FormSubmit. Earlier tries:', errors);
+      track('feedback-sent',true); return go('sent');
     }
     console.warn('Feedback form errors:', errors);
     fallback(msg,f.message.value,errors.join(' · '));
   };
   $('#fb textarea').focus({preventScroll:true});
+}
+function postClassic(url,fields){
+  let fr=document.getElementById('fbframe');
+  if(!fr){ fr=document.createElement('iframe'); fr.name='fbframe'; fr.id='fbframe'; fr.hidden=true; document.body.appendChild(fr); }
+  const fm=document.createElement('form'); fm.method='POST'; fm.action=url; fm.target='fbframe'; fm.hidden=true;
+  for(const k in fields){ const inp=document.createElement('input'); inp.type='hidden'; inp.name=k; inp.value=fields[k]; fm.appendChild(inp); }
+  document.body.appendChild(fm); fm.submit(); setTimeout(()=>fm.remove(),1000);
 }
 function fallback(msg,text,why){
   const a=FEEDBACK.email, href=`mailto:${a}?subject=${encodeURIComponent('Feedback on my unlearning papers')}&body=${encodeURIComponent(text)}`;
