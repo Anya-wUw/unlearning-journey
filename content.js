@@ -140,7 +140,7 @@ const POSTS = [
 Hi! I'm Anna. I work on machine unlearning: making a trained language model forget specific facts. Here I want to tell you why I picked this topic, and why I still find it so exciting.
 
 ## How it started
-I started learning machine learning through unlearning. For me, it sits right where AI safety meets interpretability.
+For me, unlearning sits right where AI safety meets interpretability. These are two areas that I find very interesting, and I enjoy applying knowledge about models to real-world tasks that provide value to users.
 
 ![Unlearning is where two questions meet: how to make models safer, and how knowledge is stored inside them.](assets/blog/why-venn.svg)
 
