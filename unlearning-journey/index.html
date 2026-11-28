@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Journey in Unlearning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, a little nerdy; a poster session you can talk to.
+   IDEA: the conference poster hall from Anna's drawing; each view is a poster board.
+   PICTURE: Anna's chibi character, large, beside speech bubbles with small diagrams.
+   COLOUR and TYPE: sage-green hall wall, lilac poster headers, blush accent; Fredoka + Nunito.
+   LAYOUT: menu = poster + three choices; papers = 2x2 board; game = character left, bubble right. */
+:root{color-scheme:light dark;
+  --wall:light-dark(#cfdcc6,#16211b);--wall2:light-dark(#b9cbae,#1d2b23);
+  --paper:light-dark(#fbfaf7,#25302a);--ink:light-dark(#272b29,#eef1ec);--mute:light-dark(#5d6660,#a9b5ad);
+  --lilac:light-dark(#8a82c8,#a59ee0);--lilac2:light-dark(#e6e3f7,#33304d);
+  --blush:light-dark(#e98b98,#f0a1ad);--blush2:light-dark(#fbe3e6,#4a2c31);
+  --sky:light-dark(#86aee0,#8fb6e6);--line:light-dark(#1f2321,#0c0f0d);
+  --shadow:0 3px 0 var(--line),0 10px 24px rgb(0 0 0 / .12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(180deg,var(--wall) 0 72%,var(--wall2) 72% 100%) fixed;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.btn,.choice,.tag{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h2{font-size:clamp(26px,3.6vw,34px);line-height:1.1;margin:0 0 6px}
+h3{font-size:19px;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+a{color:var(--lilac)}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px)}
+.view{display:none}.view.on{display:block;animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.back{font:600 15px Fredoka,sans-serif;color:var(--ink);text-decoration:none;background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;display:inline-flex;align-items:center;box-shadow:0 2px 0 var(--line)}
+.back:hover{background:var(--lilac2)}
+.sub{color:var(--mute);margin:0}
+/* ---- menu ---- */
+.menu{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:center;min-height:calc(100vh - 80px)}
+.hero{position:relative;border:3px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:var(--paper);transform:rotate(-1.5deg)}
+.hero img{display:block;width:100%;height:auto}
+.pin{position:absolute;top:10px;left:50%;width:18px;height:18px;border-radius:50%;background:var(--blush);border:2px solid var(--line);transform:translateX(-50%)}
+.kicker{font:600 16px Fredoka,sans-serif;color:var(--lilac);margin:0 0 6px}
+.choices{display:grid;gap:14px;margin-top:26px}
+.choice{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:14px;text-align:left;width:100%;background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:18px;padding:10px 18px 10px 10px;cursor:pointer;box-shadow:var(--shadow);font-size:20px;text-decoration:none;transition:transform .15s}
+.choice:hover,.choice:focus-visible{transform:translateY(-2px);background:var(--lilac2);outline:none}
+.choice img{width:64px;height:64px;object-fit:contain}
+.choice small{display:block;font:400 14px Nunito,sans-serif;color:var(--mute)}
+.choice .arr{font-size:22px;color:var(--lilac)}
+footer{color:var(--mute);font-size:14px;margin-top:24px}
+.socials{display:flex;gap:10px;flex-wrap:wrap}
+.soc{font:600 15px Fredoka,Nunito,sans-serif;color:var(--ink);text-decoration:none;background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;display:inline-flex;align-items:center;box-shadow:0 2px 0 var(--line)}
+.soc:hover{background:var(--lilac2)}
+.soc.copy{cursor:pointer;gap:8px;font-family:Fredoka,Nunito,sans-serif}.soc .cp{font:700 12px Nunito,sans-serif;background:var(--lilac2);border-radius:999px;padding:2px 8px;color:var(--ink)}
+.also{display:flex;gap:6px;flex-wrap:wrap}.also span{font-size:13px;font-weight:700;background:var(--blush2);border:1.5px solid var(--line);border-radius:999px;padding:2px 10px}
+.story{align-self:center;font:600 15px Fredoka,Nunito,sans-serif;color:var(--lilac);text-decoration:none;padding:8px 4px;min-height:44px;display:inline-flex;align-items:center}
+article figure{margin:22px 0}article figure img{width:100%;height:auto;border:2px solid var(--line);border-radius:18px;display:block}article figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+article h3{font-size:22px;margin-top:26px}
+.phead{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;margin-bottom:10px}.phead img{width:96px;height:96px;object-fit:contain}.phead h1{margin:0}
+.callout{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;background:var(--blush2);border:2px solid var(--line);border-radius:20px;padding:12px 18px 12px 10px;margin:22px 0}.callout img{width:84px;height:84px;object-fit:contain}.callout p{margin:0;font-weight:600}
+.post-link{display:grid!important;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}.post-link img{width:64px;height:64px;object-fit:contain}.post-link h3{margin:2px 0 0}
+@media(max-width:600px){article{padding:18px 14px}article figure .fs{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:18px}article figure .fs img{width:600px;max-width:none}article figure figcaption::before{content:"Swipe to see the whole figure. ";font-weight:700}.phead{grid-template-columns:64px minmax(0,1fr)}.phead img{width:64px;height:64px}.callout{grid-template-columns:60px minmax(0,1fr)}.callout img{width:60px;height:60px}}
+/* ---- papers ---- */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{position:relative;background:var(--paper);border:3px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.card header{background:var(--lilac);color:#fff;padding:12px 18px 12px 92px;min-height:74px;display:flex;flex-direction:column;justify-content:center}
+.card header .tag{font-size:14px;opacity:.95}
+.card header .num{font:600 13px Nunito,sans-serif;opacity:.85}
+.card .face{position:absolute;left:10px;top:6px;width:70px;height:70px;object-fit:contain;filter:drop-shadow(0 2px 0 rgb(0 0 0 / .15))}
+.card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .auth{color:var(--mute);font-size:14px;margin:0}
+.card p.abs{margin:0;font-size:15.5px}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--line);background:var(--blush);color:#2a1a1d;text-decoration:none;font-size:16px;cursor:pointer;box-shadow:0 2px 0 var(--line)}
+.btn.alt{background:var(--paper);color:var(--ink)}
+.btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.card.soon{border-style:dashed;box-shadow:none;background:light-dark(#e7efe2,#223029)}
+.card.soon header{background:var(--wall2);color:var(--ink)}
+.card.soon .body{align-items:flex-start}
+.path{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 20px;color:var(--mute);font-size:14px}
+.path b{font:600 14px Fredoka,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:2px 12px}
+/* ---- blog ---- */
+.posts{display:grid;gap:14px;max-width:760px}
+.post-link{display:block;background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:16px 20px;color:var(--ink);text-decoration:none;box-shadow:var(--shadow)}
+.post-link:hover{background:var(--lilac2)}
+.post-link .d{color:var(--mute);font-size:14px}
+article{max-width:780px;background:var(--paper);border:3px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,40px);box-shadow:var(--shadow)}
+article h1{font-size:clamp(28px,4vw,40px)}
+article p,article li{font-size:17px}
+/* ---- game ---- */
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(12px,3vw,36px);align-items:end;min-height:calc(100vh - 150px);padding-bottom:10px}
+.who{align-self:end;display:flex;justify-content:center}
+.sprite{width:100%;max-width:360px;height:auto;transform-origin:50% 100%;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+.sprite.bob{animation:bob .45s ease}
+@keyframes bob{0%{transform:scale(.96) translateY(6px)}60%{transform:scale(1.02)}100%{transform:none}}
+.talk{align-self:center;display:flex;flex-direction:column;gap:14px}
+.bubble{position:relative;background:var(--paper);border:3px solid var(--line);border-radius:26px;padding:20px 22px 16px;box-shadow:var(--shadow);cursor:pointer;min-height:150px}
+.bubble::before{content:"";position:absolute;left:-19px;bottom:38px;border:16px solid transparent;border-right-color:var(--line);border-left:0}
+.bubble::after{content:"";position:absolute;left:-13px;bottom:41px;border:13px solid transparent;border-right-color:var(--paper);border-left:0}
+.name{position:absolute;top:-16px;left:20px;background:var(--blush);color:#2a1a1d;border:2px solid var(--line);border-radius:999px;padding:1px 14px;font:600 15px Fredoka,sans-serif}
+.say{font-size:clamp(17px,1.9vw,20px);line-height:1.5;margin:4px 0 0;min-height:3em}
+.fig{margin:12px 0 4px;background:var(--lilac2);border-radius:16px;padding:8px;border:2px solid color-mix(in srgb,var(--line) 25%,transparent)}
+.fig svg{display:block;width:100%;height:auto;max-height:210px}
+.fig svg text{font-family:Nunito,sans-serif;fill:var(--ink)}
+.hint{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px;margin-top:8px}
+.next{font:600 15px Fredoka,sans-serif;color:var(--lilac);animation:nudge 1s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(4px)}}
+.opts{display:grid;gap:10px}
+.opt{font:600 18px Fredoka,sans-serif;text-align:left;min-height:52px;padding:10px 18px;border-radius:16px;border:3px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.opt:hover,.opt:focus-visible{background:var(--lilac2);outline:none;transform:translateY(-1px)}
+.opt.done{background:color-mix(in srgb,var(--paper) 70%,var(--wall))}
+.opt.done::after{content:attr(data-read);font:600 13px Nunito,sans-serif;color:var(--mute)}
+.opt.main{background:var(--blush);color:#2a1a1d}
+.opt.ghost{border-style:dashed;box-shadow:none;background:transparent;font-size:16px;min-height:44px}
+.dots{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--paper)}
+.dots i.on{background:var(--blush)}
+.gbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+form.fb{display:grid;gap:10px;margin-top:10px}
+form.fb label{font:600 14px Nunito,sans-serif;display:grid;gap:4px}
+form.fb input,form.fb textarea{font:16px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);width:100%}
+form.fb textarea{min-height:110px;resize:vertical}
+form.fb input:focus,form.fb textarea:focus{outline:3px solid var(--lilac);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.note{font-size:14px;color:var(--mute);margin:0}
+.err{color:var(--blush);font-weight:700}
+:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
+@media(max-width:820px){
+  .menu{grid-template-columns:1fr;min-height:0}
+  .hero{max-width:360px;margin:0 auto;transform:rotate(-1deg)}
+  .grid{grid-template-columns:1fr}
+  .stage{grid-template-columns:1fr;min-height:0;align-items:start}
+  .who{order:-1;justify-content:flex-start}
+  .sprite{max-width:150px}
+  .bubble::before{left:34px;top:-19px;bottom:auto;border:16px solid transparent;border-bottom-color:var(--line);border-top:0}
+  .bubble::after{left:37px;top:-13px;bottom:auto;border:13px solid transparent;border-bottom-color:var(--paper);border-top:0}
+  .name{top:-16px;left:auto;right:20px}
+  .fig svg text[font-size="12"],.fig svg text[font-size="13"],.fig svg text[font-size="14"]{font-size:15px}
+  .bubble{padding:18px 14px 12px}.fig{padding:4px;margin-inline:-4px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<!-- MENU -->
+<section id="v-menu" class="view">
+  <div class="menu">
+    <div class="hero"><span class="pin"></span><img src="assets/hero.jpg" alt="Anna's character at a poster session" width="900" height="1200"></div>
+    <div>
+      <p class="kicker" id="m-name"></p>
+      <h1 id="m-title"></h1>
+      <p class="sub" id="m-sub"></p>
+      <nav class="choices" aria-label="Main menu">
+        <a class="choice" href="#papers"><img src="assets/stickers/present.webp" alt=""><span>See the papers<small>Three papers and one coming soon, with links</small></span><span class="arr">▸</span></a>
+        <a class="choice" href="#blog"><img src="assets/stickers/explain.webp" alt=""><span>Read the blog<small>The stories behind each paper</small></span><span class="arr">▸</span></a>
+        <a class="choice" href="#talk"><img src="assets/stickers/hello.webp" alt=""><span>Talk to Anna<small>A short game: I explain my research myself</small></span><span class="arr">▸</span></a>
+      </nav>
+      <footer class="socials" aria-label="Social links"></footer>
+    </div>
+  </div>
+</section>
+
+<!-- PAPERS -->
+<section id="v-papers" class="view">
+  <div class="top"><a class="back" href="#">◂ Menu</a><div><h2>The papers</h2><p class="sub">In the order I wrote them.</p></div></div>
+  <div class="path" id="path"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- BLOG -->
+<section id="v-blog" class="view">
+  <div class="top"><a class="back" href="#">◂ Menu</a><div><h2>Blog</h2><p class="sub">Notes about the papers, in my own words.</p></div></div>
+  <div class="posts" id="posts"></div>
+  <footer class="socials" aria-label="Social links"></footer>
+</section>
+<section id="v-post" class="view">
+  <div class="top"><a class="back" href="#blog">◂ All posts</a></div>
+  <article id="post"></article>
+</section>
+
+<!-- GAME -->
+<section id="v-talk" class="view">
+  <div class="gbar">
+    <a class="back" href="#" id="gback">◂ Menu</a>
+    <div class="dots" id="dots" aria-label="Papers heard"></div>
+  </div>
+  <div class="stage">
+    <div class="who"><img class="sprite" id="sprite" src="assets/stickers/hello.webp" alt="Anna"></div>
+    <div class="talk">
+      <div class="bubble" id="bubble" role="button" tabindex="0" aria-live="polite">
+        <span class="name">Anna</span>
+        <p class="say" id="say"></p>
+        <div id="extra"></div>
+        <div class="hint" id="hint"><span></span><span class="next">Next ▸</span></div>
+      </div>
+      <div class="opts" id="opts"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="content.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stk = n => `assets/stickers/${n}.webp`;
+
+/* ---------- visit counter (GoatCounter); off until ANALYTICS.goatcounter is set ---------- */
+const GC = (typeof ANALYTICS !== 'undefined' && ANALYTICS.goatcounter) || '';
+function track(name, event){
+  try{ if(window.goatcounter && window.goatcounter.count)
+    window.goatcounter.count({ path: event ? name : '/' + name, title: name, event: !!event }); }catch(e){}
+}
+if(GC){
+  window.goatcounter = { no_onload: true };
+  const sc = document.createElement('script');
+  sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
+  sc.setAttribute('data-goatcounter', `https://${GC}.goatcounter.com/count`);
+  sc.onload = () => track(location.hash.slice(1) || 'menu');
+  document.head.appendChild(sc);
+}
+document.addEventListener('click', e => { const a = e.target.closest('[data-track]'); if(a) track(a.dataset.track, true); });
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- small pictures inside the speech bubble ---------- */
+const pill = (x,y,w,t,fill='var(--paper)',extra='') =>
+  `<g ${extra}><rect x="${x}" y="${y}" width="${w}" height="26" rx="13" fill="${fill}" stroke="var(--line)" stroke-width="2"/><text x="${x+w/2}" y="${y+18}" text-anchor="middle" font-size="13">${t}</text></g>`;
+const brain = (x,y,label='LLM') =>
+  `<rect x="${x}" y="${y}" width="110" height="84" rx="22" fill="var(--lilac)" stroke="var(--line)" stroke-width="2.5"/><text x="${x+55}" y="${y+50}" text-anchor="middle" font-size="18" font-weight="700" style="fill:#fff">${label}</text>`;
+const arrow = (x1,y1,x2,y2,w=2.5,c='var(--line)') =>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" marker-end="url(#ah)"/>`;
+const defs = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>`;
+const svg = (body,h=150) => `<svg viewBox="0 0 400 ${h}" role="img">${defs}${body}</svg>`;
+const node = (x,y,r,f,dash='') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="var(--line)" stroke-width="2" ${dash?'stroke-dasharray="4 3"':''}/>`;
+
+let T = FIGTEXT.en;
+const FIGS = {
+  model: () => svg(pill(10,14,150,T.f1)+pill(10,62,150,T.f2)+pill(10,110,150,T.f3)+
+    arrow(164,27,240,60)+arrow(164,75,240,75)+arrow(164,123,240,90)+brain(250,33,T.llm)),
+  forget: () => svg(brain(20,33,T.llm)+pill(170,14,200,T.pub)+pill(170,62,200,T.priv,'var(--blush2)')+pill(170,110,200,T.old,'var(--blush2)')+
+    `<line x1="180" y1="75" x2="360" y2="75" stroke="var(--blush)" stroke-width="3"/><line x1="180" y1="123" x2="360" y2="123" stroke="var(--blush)" stroke-width="3"/>`),
+  balance: () => svg(`<polygon points="200,128 182,146 218,146" fill="var(--line)"/><line x1="70" y1="112" x2="330" y2="128" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>`+
+    `<rect x="30" y="62" width="116" height="46" rx="12" fill="var(--blush2)" stroke="var(--line)" stroke-width="2"/><text x="88" y="90" text-anchor="middle" font-size="15" font-weight="700">${T.forget}</text>`+
+    `<rect x="246" y="76" width="134" height="46" rx="12" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><text x="313" y="104" text-anchor="middle" font-size="15" font-weight="700">${T.keep}</text>`+
+    `<text x="200" y="28" text-anchor="middle" font-size="14">${T.both}</text>`),
+  equal: () => svg(pill(15,50,150,T.rare)+`<text x="200" y="72" text-anchor="middle" font-size="28" font-weight="700">=</text><text x="200" y="34" text-anchor="middle" font-size="26" font-weight="700" style="fill:var(--blush)">?</text>`+pill(235,50,150,T.popular,'var(--lilac2)'),100),
+  popularity: () => {
+    let docs=''; for(let i=0;i<12;i++){const x=220+(i%4)*40,y=24+Math.floor(i/4)*36;docs+=`<rect x="${x}" y="${y}" width="28" height="30" rx="4" fill="var(--paper)" stroke="var(--line)" stroke-width="1.6"/><rect x="${x+6}" y="${y+10}" width="16" height="4" rx="2" fill="var(--lilac)"/>`;}
+    return svg(`<rect x="66" y="60" width="28" height="30" rx="4" fill="var(--paper)" stroke="var(--line)" stroke-width="1.6"/><rect x="72" y="70" width="16" height="4" rx="2" fill="var(--blush)"/>`+
+      `<text x="90" y="126" text-anchor="middle" font-size="13">${T.rareMent}</text>`+docs+`<text x="290" y="146" text-anchor="middle" font-size="13">${T.popMent}</text>`)},
+  unlamb: () => svg(`<text x="20" y="48" font-size="40" font-weight="700" style="fill:var(--lilac)">11.6k</text><text x="20" y="70" font-size="14">${T.qa}</text><text x="20" y="88" font-size="13" style="fill:var(--mute)">${T.fromPopqa}</text>`+
+    `<rect x="190" y="26" width="190" height="34" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><rect x="190" y="26" width="95" height="34" rx="10" fill="var(--blush2)" stroke="var(--line)" stroke-width="2"/>`+
+    `<text x="237" y="48" text-anchor="middle" font-size="13">${T.rareS}</text><text x="332" y="48" text-anchor="middle" font-size="13">${T.popS}</text>`+
+    pill(20,108,110,T.m4)+pill(145,108,110,T.e3)+pill(270,108,110,T.l2)),
+  result1: () => {
+    const cl=(cx,cy,gone)=>{let s='';const d=[[-46,-24],[46,-24],[-46,24],[46,24]];d.forEach(([dx,dy])=>{s+=`<line x1="${cx}" y1="${cy}" x2="${cx+dx}" y2="${cy+dy}" stroke="var(--mute)" stroke-width="1.5"/>`});
+      d.forEach(([dx,dy],i)=>{s+=node(cx+dx,cy+dy,9,gone?'var(--paper)':(i%2?'var(--blush)':'var(--blush2)'),!gone&&i%2)});
+      return s+node(cx,cy,15,gone?'none':'var(--lilac)',gone)};
+    return svg(cl(100,66,true)+cl(300,66,false)+`<text x="100" y="120" text-anchor="middle" font-size="14" font-weight="700">${T.rareW}</text><text x="100" y="140" text-anchor="middle" font-size="13">${T.erased}</text><text x="300" y="120" text-anchor="middle" font-size="14" font-weight="700">${T.popW}</text><text x="300" y="140" text-anchor="middle" font-size="13">${T.hurt}</text>`,150)},
+  twosources: () => svg(pill(10,30,150,T.pre)+pill(10,94,150,T.sft,'var(--blush2)')+arrow(164,43,248,64)+arrow(164,107,248,86)+brain(258,33,T.fact)),
+  duet: () => svg(`<text x="20" y="48" font-size="40" font-weight="700" style="fill:var(--lilac)">28.6k</text><text x="20" y="70" font-size="14">${T.triplets}</text>`+
+    pill(172,22,76,T.subj)+arrow(250,35,258,35,2)+pill(260,22,60,T.rel)+arrow(322,35,328,35,2)+pill(330,22,66,T.obj)+
+    pill(10,104,122,T.s1,'var(--blush2)')+pill(139,104,122,T.s2,'var(--blush2)')+pill(268,104,122,T.s3,'var(--blush2)')),
+  curves: () => {
+    let a='M20 40',b='M20 40'; for(let i=1;i<=18;i++){const x=20+i*20; a+=` L${x} ${40+i*3.2+(i%2?-18:16)*(i>4?1:.3)}`; b+=` L${x} ${40+70*(1-Math.exp(-i/5))}`;}
+    return svg(`<line x1="20" y1="120" x2="380" y2="120" stroke="var(--mute)"/><text x="380" y="138" text-anchor="end" font-size="12">${T.steps}</text>`+
+      `<path d="${a}" fill="none" stroke="var(--blush)" stroke-width="3"/><path d="${b}" fill="none" stroke="var(--lilac)" stroke-width="3.5"/>`+
+      `<text x="22" y="20" font-size="13" style="fill:var(--blush)">${T.bumpy}</text><text x="380" y="20" text-anchor="end" font-size="13" style="fill:var(--lilac)">${T.smooth}</text>`)},
+  uniform: () => svg([T.rareW,T.medW,T.popW].map((t,i)=>pill(10,18+i*44,120,t)+arrow(136,31+i*44,240,31+i*44,4)+`<text x="252" y="${36+i*44}" font-size="13">${T.same}</text>`).join('')),
+  adapop: () => svg([T.rareW,T.medW,T.popW].map((t,i)=>pill(10,18+i*44,120,t)+arrow(136,31+i*44,180+i*60,31+i*44,3+i*3)+`<text x="${192+i*60}" y="${36+i*44}" font-size="13">${[T.gentle,T.more,T.strong][i]}</text>`).join('')),
+  soon: () => svg(`<line x1="30" y1="120" x2="380" y2="120" stroke="var(--mute)"/><line x1="30" y1="20" x2="30" y2="120" stroke="var(--mute)"/>`+
+    `<text x="36" y="18" font-size="13">${T.recall}</text>`+
+    `<path d="M30 36 L130 36 C150 36 150 112 172 112 L250 112 C262 112 266 40 290 38 L380 36" fill="none" stroke="var(--lilac)" stroke-width="3.5"/>`+
+    `<line x1="150" y1="30" x2="150" y2="120" stroke="var(--blush)" stroke-dasharray="4 4"/><text x="150" y="138" text-anchor="middle" font-size="13">${T.unlearn}</text>`+
+    `<line x1="252" y1="30" x2="252" y2="120" stroke="var(--blush)" stroke-dasharray="4 4"/><text x="268" y="138" text-anchor="middle" font-size="13">${T.relearn}</text>`+
+    `<circle cx="335" cy="72" r="16" fill="var(--paper)" stroke="var(--line)" stroke-width="2.5"/><line x1="335" y1="72" x2="335" y2="62" stroke="var(--line)" stroke-width="2.5"/><line x1="335" y1="72" x2="343" y2="76" stroke="var(--line)" stroke-width="2.5"/><rect x="331" y="51" width="8" height="5" fill="var(--line)"/>`+
+    `<text x="335" y="106" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--blush)">${T.fast}</text>`),
+};
+
+/* ---------- tiny markdown ---------- */
+function md(src){
+  const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>')
+    .replace(/\[(.+?)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\[(.+?)\]\((#[\w-]+)\)/g,'<a href="$2">$1</a>');
+  return src.trim().split(/\n\s*\n/).map(b=>{
+    const lines=b.trim().split('\n');
+    if(lines.every(l=>l.startsWith('- '))) return '<ul>'+lines.map(l=>'<li>'+inline(l.slice(2))+'</li>').join('')+'</ul>';
+    return lines.map(l=>l.startsWith('## ')?'<h3>'+inline(l.slice(3))+'</h3>'
+      :l.startsWith('# ')?'<h2>'+inline(l.slice(2))+'</h2>'
+      :l.startsWith('- ')?'<ul><li>'+inline(l.slice(2))+'</li></ul>'
+      :/^>[a-z]+: /.test(l)?l.replace(/^>([a-z]+): (.*)$/,(m,f,x)=>`<aside class="callout"><img src="${stk(f)}" alt=""><p>${inline(x)}</p></aside>`)
+      :/^!\[(.*)\]\(([^)\s]+)\)$/.test(l)?l.replace(/^!\[(.*)\]\(([^)\s]+)\)$/,(m,a,u)=>`<figure><div class="fs"><a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(a)}"></a></div><figcaption>${esc(a)}</figcaption></figure>`)
+      :'<p>'+inline(l)+'</p>').join('');
+  }).join('');
+}
+
+/* ---------- static views ---------- */
+$('#m-name').textContent = SITE.name;
+$('#m-title').textContent = SITE.title;
+$('#m-sub').textContent = SITE.subtitle;
+const socials = (SITE.socials||[]).filter(x=>x.url||x.copy).map(x=>x.copy
+  ? `<button type="button" class="soc copy" data-copy="${esc(x.copy)}" title="Click to copy">${esc(x.label)} <span class="cp">Copy</span></button>`
+  : `<a class="soc" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join('');
+document.querySelectorAll('.socials').forEach(e=>e.innerHTML=socials);
+document.addEventListener('click', async e => {
+  const b = e.target.closest('.copy'); if(!b) return;
+  const v = b.dataset.copy, cp = b.querySelector('.cp');
+  try { await navigator.clipboard.writeText(v); cp.textContent='Copied ✓'; }
+  catch(err){ const r=document.createRange(); r.selectNodeContents(b.firstChild.parentNode); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); cp.textContent='Press Ctrl+C'; }
+  setTimeout(()=>{ cp.textContent='Copy'; }, 1800);
+});
+document.title = SITE.title;
+
+$('#path').innerHTML = PAPERS.map((p,i)=>`<b>${esc(p.short)}</b>`).join('<span>→</span>');
+$('#grid').innerHTML = PAPERS.map((p,i)=>`
+  <div class="card${p.soon?' soon':''}">
+    <img class="face" src="${stk(p.sticker)}" alt="">
+    <header><span class="num">${p.soon?'Next':'Paper '+(i+1)} · ${esc(p.year)}</span><span class="tag">${esc(p.venue)}</span></header>
+    <div class="body">
+      <h3>${esc(p.title)}</h3>
+      ${p.authors?`<p class="auth">${esc(p.authors)}</p>`:''}
+      ${p.also?`<div class="also">${p.also.map(a=>`<span>${esc(a)}</span>`).join('')}</div>`:''}
+      <p class="abs">${esc(p.abstract)}</p>
+      <div class="links">${p.links.map((l,j)=>`<a class="btn${j?' alt':''}" href="${esc(l.url)}" target="_blank" rel="noopener" data-track="paper-${esc(p.short)}-${esc(l.label)}">${esc(l.label)}</a>`).join('')||'<span class="note">Stay tuned.</span>'}${p.post?`<a class="story" href="#post-${esc(p.post)}">Read the story ▸</a>`:''}</div>
+    </div>
+  </div>`).join('');
+
+$('#posts').innerHTML = POSTS.map(p=>`<a class="post-link" href="#post-${esc(p.id)}">${p.face?`<img src="${stk(p.face)}" alt="">`:''}<span><span class="d">${esc(p.date)}</span><h3>${esc(p.title)}</h3></span></a>`).join('');
+
+/* ---------- game engine ---------- */
+const read = new Set();
+const real = PAPERS.filter(p=>!p.soon);
+let lang='en', S=SCRIPTS.en, U=UI.en, scene='lang', idx=0, typing=null, full='';
+Object.values(SCRIPTS.en).flat().forEach(l=>{const i=new Image();i.src=stk(l.face)});
+
+function setLang(code){
+  lang=code; S=SCRIPTS[code]; U=UI[code]; T=FIGTEXT[code];
+  $('#v-talk').lang = code==='zh' ? 'zh-Hans' : code;
+  $('#gback').textContent = U.menu; $('#hint .next').textContent = U.next; dots();
+}
+function dots(){ $('#dots').innerHTML = esc(U.heard)+' '+real.map(p=>`<i class="${read.has(p.id)?'on':''}" title="${esc(p.short)}"></i>`).join(''); }
+function setFace(f){ const s=$('#sprite'); if(s.dataset.f===f) return; s.dataset.f=f; s.src=stk(f); s.classList.remove('bob'); void s.offsetWidth; s.classList.add('bob'); }
+function cur(){ return scene==='lang' ? {face:'hello',text:LANG_PROMPT,choices:'lang'} : S[scene][idx]; }
+
+function type(text){
+  clearInterval(typing); full=text; const el=$('#say');
+  if(reduce){ el.textContent=text; return done(); }
+  let i=0; el.textContent='';
+  typing=setInterval(()=>{ i+=2; el.textContent=text.slice(0,i); if(i>=text.length){ clearInterval(typing); typing=null; done(); } },22);
+}
+function finishTyping(){ if(typing){ clearInterval(typing); typing=null; $('#say').textContent=full; done(); return true; } return false; }
+
+function show(){
+  const line = cur();
+  setFace(line.face);
+  $('#extra').innerHTML = line.fig && FIGS[line.fig] ? `<div class="fig">${FIGS[line.fig]()}</div>` : '';
+  $('#opts').innerHTML=''; $('#hint').style.visibility='hidden';
+  type(line.text);
+}
+function done(){
+  const line = cur();
+  if(line.choices) renderChoices(line.choices);
+  else $('#hint').style.visibility='visible';
+}
+function go(s){ scene=s; idx=0; if(s==='form') return showForm(); show(); }
+function advance(){
+  if(finishTyping()) return;
+  const line = cur();
+  if(line.choices) return;
+  if(idx < S[scene].length-1){ idx++; show(); }
+  else if(line.next) go(line.next);
+}
+function opt(label,cls,fn){ const b=document.createElement('button'); b.className='opt '+cls; b.textContent=label; b.dataset.read=U.read; b.onclick=fn; $('#opts').appendChild(b); }
+
+function renderChoices(c){
+  const box=$('#opts'); box.innerHTML='';
+  if(c==='lang'){
+    LANGS.forEach(l=>opt(l.label,'',()=>{ setLang(l.code); track('game-start-'+l.code,true); go('start'); }));
+  } else if(c==='papers'){
+    real.forEach((p,i)=>opt(`${i+1}. ${p.short}`, read.has(p.id)?'done':'', ()=>{ read.add(p.id); dots(); track('game-paper-'+p.short,true); go(p.id); }));
+    if(read.size===real.length) opt(U.all,'main',()=>{ track('game-finished',true); go('end'); });
+    else if(read.size) opt(U.early,'ghost',()=>{ track('game-finished-early',true); go('end'); });
+  } else if(c==='finish'){
+    opt(U.backMenu,'main',()=>{ location.hash=''; });
+    opt(U.seePapers,'',()=>{ location.hash='papers'; });
+  } else c.forEach(o=>opt(o.label,'',()=>go(o.next)));
+  box.querySelector('button')?.focus({preventScroll:true});
+}
+
+function showForm(){
+  setFace('explain'); $('#opts').innerHTML=''; $('#hint').style.visibility='hidden';
+  $('#say').textContent = U.formIntro;
+  $('#extra').innerHTML = `<form class="fb" id="fb">
+    <label>${esc(U.name)}<input name="name" autocomplete="name"></label>
+    <label>${esc(U.email)}<input name="email" type="email" autocomplete="email"></label>
+    <label>${esc(U.msg)}<textarea name="message" required></textarea></label>
+    <div class="row"><button class="btn" type="submit">${esc(U.send)}</button><button class="btn alt" type="button" id="skip">${esc(U.skip)}</button></div>
+    <p class="note" id="fbmsg"></p></form>`;
+  $('#skip').onclick = () => go('bye');
+  $('#fb').onsubmit = async e => {
+    e.preventDefault(); const f=e.target, msg=$('#fbmsg');
+    if(!FEEDBACK.web3formsKey){ return fallback(msg,f.message.value); }
+    msg.textContent=U.sending;
+    try{
+      const r = await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+        body:JSON.stringify({access_key:FEEDBACK.web3formsKey,subject:'Feedback from "My Journey in Unlearning"',from_name:f.name.value||'Website visitor',
+          name:f.name.value,email:f.email.value,message:f.message.value,language:lang,papers_heard:[...read].join(', ')})});
+      const j = await r.json();
+      if(j.success){ track('feedback-sent',true); go('sent'); } else fallback(msg,f.message.value);
+    }catch(err){ fallback(msg,f.message.value); }
+  };
+  $('#fb textarea').focus({preventScroll:true});
+}
+function fallback(msg,text){
+  const a=FEEDBACK.email, href=`mailto:${a}?subject=${encodeURIComponent('Feedback on my unlearning papers')}&body=${encodeURIComponent(text)}`;
+  msg.innerHTML = `<span class="err">${esc(U.fail)}</span> ${esc(U.failMail)} <b>${esc(a)}</b> ${esc(U.or)} <a href="${href}">${esc(U.openMail)}</a>.`;
+}
+
+$('#bubble').addEventListener('click', e => { if(e.target.closest('form')) return; advance(); });
+$('#bubble').addEventListener('keydown', e => { if((e.key==='Enter'||e.key===' ') && !e.target.closest('form')){ e.preventDefault(); advance(); } });
+/* ---------- routing ---------- */
+function route(){
+  const h = location.hash.slice(1);
+  let v = 'menu';
+  if(h==='papers'||h==='blog'||h==='talk') v=h;
+  else if(h.startsWith('post-')){
+    const p = POSTS.find(x=>'post-'+x.id===h);
+    if(p){ v='post'; $('#post').innerHTML = `<header class="phead">${p.face?`<img src="${stk(p.face)}" alt="">`:''}<div><p class="sub">${esc(p.date)}</p><h1>${esc(p.title)}</h1></div></header>${md(p.body)}`; }
+  }
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v));
+  if(v==='talk'){ read.clear(); setLang('en'); go('lang'); } else clearInterval(typing);
+  scrollTo(0,0);
+  track(h || 'menu');
+}
+addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
