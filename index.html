@@ -222,6 +222,7 @@ if(GC){
   sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
   sc.setAttribute('data-goatcounter', `https://${GC}.goatcounter.com/count`);
   sc.onload = () => track(location.hash.slice(1) || 'menu');
+  sc.onerror = () => console.warn('GoatCounter did not load. An ad blocker or privacy setting may block gc.zgo.at.');
   document.head.appendChild(sc);
 }
 document.addEventListener('click', e => { const a = e.target.closest('[data-track]'); if(a) track(a.dataset.track, true); });
@@ -404,21 +405,39 @@ function showForm(){
   $('#skip').onclick = () => go('bye');
   $('#fb').onsubmit = async e => {
     e.preventDefault(); const f=e.target, msg=$('#fbmsg');
-    if(!FEEDBACK.web3formsKey){ return fallback(msg,f.message.value); }
     msg.textContent=U.sending;
-    try{
-      const r = await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
-        body:JSON.stringify({access_key:FEEDBACK.web3formsKey,subject:'Feedback from "My Journey in Unlearning"',from_name:f.name.value||'Website visitor',
-          name:f.name.value,email:f.email.value,message:f.message.value,language:lang,papers_heard:[...read].join(', ')})});
-      const j = await r.json();
-      if(j.success){ track('feedback-sent',true); go('sent'); } else fallback(msg,f.message.value);
-    }catch(err){ fallback(msg,f.message.value); }
+    const subject='Feedback from "My Journey in Unlearning"';
+    const data={name:f.name.value,email:f.email.value,message:f.message.value,language:lang,papers_heard:[...read].join(', ')};
+    const errors=[];
+    // 1) Web3Forms (needs FEEDBACK.web3formsKey)
+    if(FEEDBACK.web3formsKey){
+      try{
+        const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+          body:JSON.stringify({access_key:FEEDBACK.web3formsKey,subject,from_name:f.name.value||'Website visitor',...data})});
+        const j=await r.json().catch(()=>({}));
+        if(j.success){ track('feedback-sent',true); return go('sent'); }
+        errors.push('Web3Forms: '+(j.message||('HTTP '+r.status)));
+      }catch(err){ errors.push('Web3Forms: '+err.message); }
+    }
+    // 2) FormSubmit, sent straight to FEEDBACK.email (first message asks you to activate)
+    if(FEEDBACK.useFormSubmit!==false && FEEDBACK.email){
+      try{
+        const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(FEEDBACK.formsubmitId||FEEDBACK.email),{method:'POST',
+          headers:{'Content-Type':'application/json',Accept:'application/json'},
+          body:JSON.stringify({_subject:subject,_template:'table',_captcha:'false',...data})});
+        const j=await r.json().catch(()=>({}));
+        if(String(j.success)==='true'){ track('feedback-sent',true); return go('sent'); }
+        errors.push('FormSubmit: '+(j.message||('HTTP '+r.status)));
+      }catch(err){ errors.push('FormSubmit: '+err.message); }
+    }
+    console.warn('Feedback form errors:', errors);
+    fallback(msg,f.message.value,errors.join(' · '));
   };
   $('#fb textarea').focus({preventScroll:true});
 }
-function fallback(msg,text){
+function fallback(msg,text,why){
   const a=FEEDBACK.email, href=`mailto:${a}?subject=${encodeURIComponent('Feedback on my unlearning papers')}&body=${encodeURIComponent(text)}`;
-  msg.innerHTML = `<span class="err">${esc(U.fail)}</span> ${esc(U.failMail)} <b>${esc(a)}</b> ${esc(U.or)} <a href="${href}">${esc(U.openMail)}</a>.`;
+  msg.innerHTML = `<span class="err">${esc(U.fail)}</span> ${esc(U.failMail)} <b>${esc(a)}</b> ${esc(U.or)} <a href="${href}">${esc(U.openMail)}</a>.${why?`<br><small>(${esc(why)})</small>`:''}`;
 }
 
 $('#bubble').addEventListener('click', e => { if(e.target.closest('form')) return; advance(); });

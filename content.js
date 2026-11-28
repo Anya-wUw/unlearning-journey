@@ -22,7 +22,9 @@ const SITE = {
    If the key is empty, the form shows your email address instead.        */
 const FEEDBACK = {
   web3formsKey: "e19cc198-b725-4c31-bb4b-6355f78e431f",                 // paste your Web3Forms access key here
-  email: "a8or1suk@gmail.com",      // shown only as a fallback
+  email: "a8or1suk@gmail.com",      // backup: FormSubmit sends here, and it is shown if both fail
+  useFormSubmit: true,              // backup service if Web3Forms refuses (e.g. on github.io)
+  formsubmitId: "",                 // optional: the random ID FormSubmit emails you, hides your address
 };
 
 /* ---------- Visit counter ----------
