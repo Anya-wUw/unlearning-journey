@@ -1,4 +1,7 @@
-<img width="1272" height="751" alt="image" src="https://github.com/user-attachments/assets/895297c9-40e8-490f-9a5b-db92ac151e9a" /># My Journey in Unlearning
+# My Journey in Unlearning
+
+<img width="1139" height="727" alt="image" src="https://github.com/user-attachments/assets/2c69ad39-a799-4c40-8f07-46b56752fc44" />
+
 
 My research path in machine unlearning for LLMs, told three ways:
 
