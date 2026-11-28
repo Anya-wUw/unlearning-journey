@@ -21,7 +21,7 @@ const SITE = {
    2. Paste the key below. Messages will then arrive in your Gmail.
    If the key is empty, the form shows your email address instead.        */
 const FEEDBACK = {
-  web3formsKey: "",                 // paste your Web3Forms access key here
+  web3formsKey: "e19cc198-b725-4c31-bb4b-6355f78e431f",                 // paste your Web3Forms access key here
   email: "a8or1suk@gmail.com",      // shown only as a fallback
 };
 
@@ -31,7 +31,7 @@ const FEEDBACK = {
       https://anna-unlearning.goatcounter.com
    3. Paste only the code below. Leave "" to turn counting off.            */
 const ANALYTICS = {
-  goatcounter: "",
+  goatcounter: "anna-unlearning",
 };
 
 /* ---------- Papers (chronological) ---------- */
