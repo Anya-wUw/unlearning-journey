@@ -34,6 +34,8 @@ const FEEDBACK = {
    3. Paste only the code below. Leave "" to turn counting off.            */
 const ANALYTICS = {
   goatcounter: "anna-unlearning",
+  // Public reader counts (eye icons). Free, no sign-up: https://abacus.jasoncameron.dev
+  counterNamespace: "anya-wuw-unlearning",
 };
 
 /* ---------- Papers (chronological) ---------- */

@@ -232,13 +232,29 @@ document.addEventListener('click', e => { const a = e.target.closest('[data-trac
 /* ---------- public visitor counts (eye + number) ---------- */
 const EYE = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>';
 const viewCache = {};
+/* Abacus counts each page once per browser (no sign-up). Namespace in ANALYTICS.counterNamespace. */
+const CN = (typeof ANALYTICS !== 'undefined' && ANALYTICS.counterNamespace) || '';
+const AB = 'https://abacus.jasoncameron.dev';
+const keyOf = path => path.replace(/^\//, '');
 function getViews(path){
-  if(!GC) return Promise.resolve(null);
-  if(!viewCache[path]) viewCache[path] = fetch(`https://${GC}.goatcounter.com/counter/${encodeURIComponent(path)}.json`)
-    .then(r => r.status === 404 ? {count:'0'} : (r.ok ? r.json() : null))
-    .then(j => j && j.count != null ? String(j.count) : null)
+  if(!CN) return Promise.resolve(null);
+  if(!viewCache[path]) viewCache[path] = fetch(`${AB}/get/${encodeURIComponent(CN)}/${encodeURIComponent(keyOf(path))}`, {cache:'no-store'})
+    .then(r => r.status === 404 ? {value: 0} : (r.ok ? r.json() : null))
+    .then(j => j && j.value != null ? Number(j.value).toLocaleString('en') : null)
     .catch(() => null);
   return viewCache[path];
+}
+function countView(name){
+  if(!CN || !(name === 'blog' || name === 'talk' || name.startsWith('post-'))) return;
+  let seen = false;
+  try{ seen = localStorage.getItem('seen-' + name) === '1'; }catch(e){}
+  if(seen) return;
+  try{ localStorage.setItem('seen-' + name, '1'); }catch(e){}
+  viewCache['/' + name] = fetch(`${AB}/hit/${encodeURIComponent(CN)}/${encodeURIComponent(name)}`, {cache:'no-store'})
+    .then(r => r.ok ? r.json() : null)
+    .then(j => j && j.value != null ? Number(j.value).toLocaleString('en') : null)
+    .then(n => { if(n !== null) document.querySelectorAll(`.views[data-path="/${name}"]`).forEach(el => { el.innerHTML = EYE + '<span>' + esc(n) + '</span>'; el.title = n + ' readers'; el.hidden = false; el.dataset.done = '1'; }); return n; })
+    .catch(() => null);
 }
 let showViews = false;
 try{ showViews = localStorage.getItem('showViews') === '1'; }catch(e){}
@@ -257,7 +273,7 @@ function fillViews(root){
   if(!showViews) return;
   (root||document).querySelectorAll('.views[data-path]:not([data-done])').forEach(el => {
     el.dataset.done = '1';
-    getViews(el.dataset.path).then(n => { if(n !== null){ el.innerHTML = EYE + '<span>' + esc(n) + '</span>'; el.title = n + ' visitors'; el.hidden = false; } });
+    getViews(el.dataset.path).then(n => { if(n !== null){ el.innerHTML = EYE + '<span>' + esc(n) + '</span>'; el.title = n + ' readers'; el.hidden = false; } });
   });
 }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -341,7 +357,7 @@ $('#m-sub').textContent = SITE.subtitle;
 const socials = (SITE.socials||[]).filter(x=>x.url||x.copy).map(x=>x.copy
   ? `<button type="button" class="soc copy" data-copy="${esc(x.copy)}" title="Click to copy">${esc(x.label)} <span class="cp">Copy</span></button>`
   : `<a class="soc" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join('');
-document.querySelectorAll('.socials').forEach(e=>e.innerHTML=socials+(GC?'<button type="button" class="vtoggle"></button>':''));
+document.querySelectorAll('.socials').forEach(e=>e.innerHTML=socials+(CN?'<button type="button" class="vtoggle"></button>':''));
 document.addEventListener('click', async e => {
   const b = e.target.closest('.copy'); if(!b) return;
   const v = b.dataset.copy, cp = b.querySelector('.cp');
@@ -494,6 +510,7 @@ function route(){
   if(v==='talk'){ read.clear(); setLang('en'); go('lang'); } else clearInterval(typing);
   scrollTo(0,0);
   track(h || 'menu');
+  countView(h);
   applyViews();
 }
 addEventListener('hashchange', route);
