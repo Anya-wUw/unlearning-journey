@@ -5,7 +5,7 @@
 
 My research path in machine unlearning for LLMs, told three ways:
 
-- **Papers:** UNLamb, DUET and AdaPop, with links to the papers, code and datasets.
+- **Papers:** UNLamb, DUET, AdaPop and The Erasure Index, with links to the papers, code and datasets.
 - **Blog:** the story behind each paper, with figures.
 - **Talk to Anna:** a short dialogue game where my character explains the research in English, Russian or Chinese.
 

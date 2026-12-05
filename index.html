@@ -156,7 +156,7 @@ form.fb input:focus,form.fb textarea:focus{outline:3px solid var(--lilac);outlin
       <h1 id="m-title"></h1>
       <p class="sub" id="m-sub"></p>
       <nav class="choices" aria-label="Main menu">
-        <a class="choice" href="#papers"><img src="assets/stickers/present.webp" alt=""><span>See the papers<small>Three papers and one coming soon, with links</small></span><span class="arr">▸</span></a>
+        <a class="choice" href="#papers"><img src="assets/stickers/present.webp" alt=""><span>See the papers<small>Four papers on LLM unlearning, with links</small></span><span class="arr">▸</span></a>
         <a class="choice" href="#blog"><img src="assets/stickers/explain.webp" alt=""><span>Read the blog <span class="views" data-path="/blog" hidden></span><small>The stories behind each paper</small></span><span class="arr">▸</span></a>
         <a class="choice" href="#talk"><img src="assets/stickers/hello.webp" alt=""><span>Talk to Anna <span class="views" data-path="/talk" hidden></span><small>A short game: I explain my research myself</small></span><span class="arr">▸</span></a>
       </nav>
@@ -205,7 +205,7 @@ form.fb input:focus,form.fb textarea:focus{outline:3px solid var(--lilac);outlin
 
 </main>
 
-<script src="content.js?v=20261128b"></script>
+<script src="content.js?v=20261205"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -324,6 +324,10 @@ const FIGS = {
       `<text x="22" y="20" font-size="13" style="fill:var(--blush)">${T.bumpy}</text><text x="380" y="20" text-anchor="end" font-size="13" style="fill:var(--lilac)">${T.smooth}</text>`)},
   uniform: () => svg([T.rareW,T.medW,T.popW].map((t,i)=>pill(10,18+i*44,120,t)+arrow(136,31+i*44,240,31+i*44,4)+`<text x="252" y="${36+i*44}" font-size="13">${T.same}</text>`).join('')),
   adapop: () => svg([T.rareW,T.medW,T.popW].map((t,i)=>pill(10,18+i*44,120,t)+arrow(136,31+i*44,180+i*60,31+i*44,3+i*3)+`<text x="${192+i*60}" y="${36+i*44}" font-size="13">${[T.gentle,T.more,T.strong][i]}</text>`).join('')),
+  ei: () => svg(pill(16,24,148,T.revSteps,'var(--lilac2)')+`<line x1="16" y1="68" x2="164" y2="68" stroke="var(--line)" stroke-width="2.5"/>`+pill(16,84,148,T.novSteps,'var(--blush2)')+
+    arrow(174,68,218,68)+`<rect x="224" y="34" width="160" height="68" rx="16" fill="var(--lilac)" stroke="var(--line)" stroke-width="2.5"/>`+
+    `<text x="304" y="64" text-anchor="middle" font-size="16" font-weight="700" style="fill:#fff">EI = s_rev / s_nov</text>`+
+    `<text x="304" y="88" text-anchor="middle" font-size="13" style="fill:#fff">${T.hidden}</text>`,136),
   soon: () => svg(`<line x1="30" y1="120" x2="380" y2="120" stroke="var(--mute)"/><line x1="30" y1="20" x2="30" y2="120" stroke="var(--mute)"/>`+
     `<text x="36" y="18" font-size="13">${T.recall}</text>`+
     `<path d="M30 36 L130 36 C150 36 150 112 172 112 L250 112 C262 112 266 40 290 38 L380 36" fill="none" stroke="var(--lilac)" stroke-width="3.5"/>`+
