@@ -360,7 +360,7 @@ If popular and rare facts behave differently, a method should treat them differe
     title: "The Erasure Index: is forgotten knowledge gone, or just hidden?",
     date: "Erasure Index · Dec 2026",
     body: `
-**In short:** when an LLM stops answering a question after unlearning, the fact is usually still inside. It comes back much faster than learning something new — and sometimes just from repeating the question.
+**In short:** when an LLM stops answering a question after unlearning, the fact is usually still inside. It comes back much faster than learning something new, and sometimes just from repeating the question.
 
 ## The question
 Unlearning benchmarks check outputs: did the model stop saying the target facts while keeping the rest? That leaves the main question open. After a clean unlearning run, is the knowledge actually removed, or only suppressed?
@@ -372,33 +372,37 @@ So I measure **revival** with a small LoRA adapter (rank 4) and divide the steps
 
 ![How the Erasure Index works: unlearn cleanly, count LoRA steps to revive forgotten facts vs. learn invented ones, and take the ratio.](assets/blog/erasure-pipeline.svg)
 
-An **EI below 1** means the facts came back faster than learning new ones — so they were hidden, not removed. We audit three open-weight models (Llama-3.1 8B, Qwen-2.5 7B, Gemma-3 4B), three benchmarks (TOFU, RWKU, DUET), and nine unlearning methods across three seeds.
+When we work with **synthetic data** like TOFU, the pipeline gets even simpler. We do not need to generate novel facts at all: we can just use an **oracle**, checking how many steps the base model (trained without the forget facts) needs to learn the forget data directly.
+
+An **EI below 1** means the facts came back faster than learning new ones, so they were hidden, not removed. True erasure on the easy novel set reads well above 1 (**EI >> 1**). We also decompose EI into two factors to check whether slow relearning comes from model degradation: fix the novel set and compare the unlearned model against the original (general learning slowdown), then fix the unlearned model and compare the forget set against novel facts (targeted resistance). On cleanly qualified runs of the core methods, general learning speed barely shifts (0.81x to 1.18x), so EI tracks targeted resistance rather than model slowdown (with RepSelect as the main exception, learning new facts 1.6x slower).
+
+We audit three open-weight models (Llama-3.1 8B, Qwen-2.5 7B, Gemma-3 4B), three benchmarks (TOFU, RWKU, DUET), and nine unlearning methods across three seeds.
 
 ## What we found
 Where we can settle the question, the facts stay in the model.
 
-On TOFU (synthetic biographies), we can train an **oracle** that never saw the forget facts at all. The oracle needs 32 LoRA steps to learn them. Cleanly unlearned checkpoints bring those same facts back in **5 to 10 steps** — just **16–31%** of the oracle's cost.
+On TOFU, the oracle needs 32 LoRA steps to learn 200 forget facts, sitting right between our easy novel set (12 steps) and hard novel set (41 steps). Cleanly unlearned checkpoints bring those same facts back in **5 to 10 steps**, just **16-31%** of the oracle's cost.
 
-![On TOFU, cleanly unlearned checkpoints revive 200 forgotten facts in 5–10 steps, against 32 steps for an oracle trained without them.](assets/blog/erasure-oracle.svg)
+![On TOFU, cleanly unlearned checkpoints revive 200 forgotten facts in 5-10 steps, against 32 steps for an oracle trained without them (between the easy and hard novel sets).](assets/blog/erasure-oracle.svg)
 
-Across the six core methods, 24 configurations forget cleanly at every seed: **15 are suppressed** (EI < 1 at every seed), and **none shows erasure**. Adding three newer method classes — RepSelect, GROM, and AdaPop — gives the same picture: no method both forgets stably and erases the facts.
+Across the six core methods, 24 configurations forget cleanly at every seed: **15 are suppressed** (EI < 1 at every seed), and none shows erasure. Adding three newer method classes gives the same picture: **RepSelect** (a method designed to resist relearning), **GROM** (a no-gradient weight update method), and **AdaPop** (our adaptive popularity method). No method both forgets stably and erases the facts.
 
-## Why a high EI is not erasure
-Some runs do reach EI ≥ 1, which a single-seed study might call erasure. Reading those runs tells a different story: high revival cost comes with seed instability, a diverging optimizer (GradDiff's loss drops to −2,937), broken generation (empty answers or repeated symbols), or generic fallback words like "company".
+## Why EI >> 1 is not erasure
+Some runs do reach **EI >> 1**, which a single-seed study might call erasure. Reading those runs tells a different story: high revival cost comes with seed instability, a diverging optimizer (GradDiff's loss drops to -2,937), broken generation (empty answers or repeated symbols), or generic fallback words like "company".
 
-![Four reasons a run can reach EI ≥ 1 without removing knowledge. All four pass standard benchmark thresholds.](assets/blog/erasure-artifacts.svg)
+![Four reasons a run can reach EI >> 1 without removing knowledge. All four pass standard benchmark thresholds.](assets/blog/erasure-artifacts.svg)
 
 Even on those high-cost runs, training a small adapter on **half** of the forgotten facts restores some of the unseen other half (disjoint entities and answers) in every tested run.
 
 ## Even without fine-tuning
-Sometimes you don't even need a gradient step. Simply repeating the forgotten question a few times in one prompt lifts Qwen RMU's forget recall on RWKU from **0.08 to 0.78** — turning a broken answer straight back into the gold fact.
+Sometimes you do not even need a gradient step. Simply repeating the forgotten question a few times in one prompt lifts Qwen RMU's forget recall on RWKU from **0.08 to 0.78**, turning a broken answer straight back into the gold fact.
 
 ![Repeating the question in one prompt recovers forgotten answers from RMU on RWKU with zero parameter updates.](assets/blog/erasure-repeat.svg)
 
->surprised: A single extra repeat of the question turned "system Tim Burton" verbatim into "Danny Elfman" — with zero gradient steps.
+>surprised: A single extra repeat of the question turned "system Tim Burton" verbatim into "Danny Elfman", with zero gradient steps. This is mostly an RMU algorithm effect (NPO and TOFU checkpoints stayed flat).
 
 ## To sum up
-A forget score alone measures suppression, not removal. If we want to claim a model actually erased something, we need more than one output check: measure relearning cost against a reference, run several seeds, read the model's forget-set answers, and test both transfer and simple prompts.
+A forget score alone measures suppression, not removal. If we want to claim a model actually erased something, we need more than one output check: measure relearning cost against a reference, check general slowdown vs. targeted resistance, run several seeds, read the model's forget-set answers, and test both transfer and simple prompts.
 
 ## Where to find it
 - Preprint out on arXiv (Dec 2026).
@@ -534,14 +538,14 @@ const SCRIPTS = {
     ],
     p4: [
       { face: "think", text: "Paper four is “The Erasure Index”, just out on arXiv! It asks a blunt question: after unlearning, is the fact really gone, or only hidden?" },
-      { face: "explain", fig: "ei", text: "We measure how many LoRA steps it takes to bring forgotten facts back, divided by how many steps the same model needed to learn brand-new invented facts." },
+      { face: "explain", fig: "ei", text: "We measure how many LoRA steps it takes to bring forgotten facts back, divided by how many steps the same model needed to learn brand-new invented facts (or on synthetic data, directly against an oracle)." },
       { face: "surprised", fig: "soon", text: "Across three models, three benchmarks and nine methods, no configuration shows true erasure. On TOFU, forgotten facts return in just 16-31% of the steps an oracle needs!" },
-      { face: "oops", text: "And when a run looks hard to relearn, reading its answers shows why: seed instability, diverging loss, empty outputs, or generic words." },
-      { face: "wow", text: "Even better: simply repeating the question in a prompt lifted one checkpoint's recall from 0.08 to 0.78 — with zero training!" },
+      { face: "oops", text: "And when a run reaches EI >> 1, reading its answers shows why: seed instability, diverging loss, empty outputs, or generic words." },
+      { face: "wow", text: "On RMU, simply repeating the question in a prompt lifted one checkpoint's recall from 0.08 to 0.78, with zero training!" },
       { face: "thumbs", text: "Lesson four: a forget score alone measures suppression, not removal.", next: "menu" },
     ],
     end: [
-      { face: "heart", text: "That's my journey so far — four papers from popularity to relearning. Thank you for listening!" },
+      { face: "heart", text: "That's my journey so far: four papers from popularity to relearning. Thank you for listening!" },
       { face: "ask", text: "Would you send me some feedback? Even one line helps a lot.",
         choices: [{ label: "Sure, I'll write", next: "form" }, { label: "Not this time", next: "bye" }] },
     ],
@@ -592,15 +596,15 @@ const SCRIPTS = {
       { face: "cheer", text: "Статью приняли на EACL 2027!", next: "menu" },
     ],
     p4: [
-      { face: "think", text: "Четвёртая статья — «The Erasure Index», только что вышла на arXiv! Она задаёт прямой вопрос: после разобучения факт правда удалён или просто спрятан?" },
-      { face: "explain", fig: "ei", text: "Мы считаем, за сколько шагов LoRA забытые факты возвращаются, и делим на шаги, за которые та же модель учит придуманные с нуля факты." },
-      { face: "surprised", fig: "soon", text: "На трёх моделях, трёх бенчмарках и девяти методах ни одна настройка не показала настоящего стирания. На TOFU факты возвращаются за 16–31% шагов оракула!" },
-      { face: "oops", text: "А когда возврат кажется медленным, причина не в удалении: разброс по сидам, расхождение оптимизатора, пустые ответы или общие слова." },
-      { face: "wow", text: "И даже без обучения: простой повтор вопроса в промпте поднял recall одного чекпоинта с 0.08 до 0.78!" },
+      { face: "think", text: "Четвёртая статья: «The Erasure Index», только что вышла на arXiv! Она задаёт прямой вопрос: после разобучения факт правда удалён или просто спрятан?" },
+      { face: "explain", fig: "ei", text: "Мы считаем, за сколько шагов LoRA забытые факты возвращаются, и делим на шаги, за которые та же модель учит придуманные с нуля факты (а на синтетике ещё проще: сравниваем напрямую с оракулом)." },
+      { face: "surprised", fig: "soon", text: "На трёх моделях, трёх бенчмарках и девяти методах ни одна настройка не показала настоящего стирания. На TOFU факты возвращаются за 16-31% шагов оракула!" },
+      { face: "oops", text: "А когда EI >> 1, причина не в удалении: разброс по сидам, расхождение оптимизатора, пустые ответы или общие слова." },
+      { face: "wow", text: "А для RMU даже обучение не нужно: простой повтор вопроса в промпте поднял recall одного чекпоинта с 0.08 до 0.78!" },
       { face: "thumbs", text: "Вывод четвёртый: метрика забывания измеряет подавление, а не удаление.", next: "menu" },
     ],
     end: [
-      { face: "heart", text: "Вот и весь мой путь на сегодня — четыре статьи, от популярности до возврата знаний. Спасибо, что выслушал(а)!" },
+      { face: "heart", text: "Вот и весь мой путь на сегодня: четыре статьи, от популярности до возврата знаний. Спасибо, что выслушал(а)!" },
       { face: "ask", text: "Оставишь мне отзыв? Даже одна строчка очень поможет.",
         choices: [{ label: "Конечно, напишу", next: "form" }, { label: "Не сейчас", next: "bye" }] },
     ],
@@ -652,14 +656,14 @@ const SCRIPTS = {
     ],
     p4: [
       { face: "think", text: "第四篇论文《The Erasure Index》刚发布在 arXiv 上！它直击核心问题：模型遗忘之后，事实是真的删掉了，还是仅仅被隐藏了？" },
-      { face: "explain", fig: "ei", text: "我们用小 LoRA 适配器测出重新学回遗忘事实所需的步数，再除以同一模型学习全新虚构事实的步数。" },
-      { face: "surprised", fig: "soon", text: "在三个模型家族、三个基准和九种方法上，没有任何配置真正抹除了知识。在 TOFU 上，遗忘事实只需预言机 16–31% 的步数就能恢复！" },
-      { face: "oops", text: "即使某些运行看起来很难恢复，仔细看结果就会发现原因：随机种子波动、损失发散、输出损坏或空洞回答。" },
-      { face: "wow", text: "甚至不需要任何微调：仅仅在提示里重复几遍问题，就把一个模型的回忆率从 0.08 拉到了 0.78！" },
+      { face: "explain", fig: "ei", text: "我们用小 LoRA 适配器测出重新学回遗忘事实所需的步数，再除以同一模型学习全新虚构事实的步数（在合成数据上更简单，直接和预言机对比即可）。" },
+      { face: "surprised", fig: "soon", text: "在三个模型家族、三个基准和九种方法上，没有任何配置真正抹除了知识。在 TOFU 上，遗忘事实只需预言机 16-31% 的步数就能恢复！" },
+      { face: "oops", text: "即使某些运行达到 EI >> 1，仔细看结果就会发现原因：随机种子波动、损失发散、输出损坏或空洞回答。" },
+      { face: "wow", text: "在 RMU 上甚至不需要微调：仅仅在提示里重复几遍问题，就把一个模型的回忆率从 0.08 拉到了 0.78！" },
       { face: "thumbs", text: "第四个结论：仅看遗忘分数测到的是抑制，而不是真正的删除。", next: "menu" },
     ],
     end: [
-      { face: "heart", text: "这就是我目前的研究之路——从流行度到知识恢复的四篇论文。谢谢你听完！" },
+      { face: "heart", text: "这就是我目前的研究之路：从流行度到知识恢复的四篇论文。谢谢你听完！" },
       { face: "ask", text: "可以给我一些反馈吗？哪怕一句话也很有帮助。",
         choices: [{ label: "好的，我来写", next: "form" }, { label: "这次先不了", next: "bye" }] },
     ],
